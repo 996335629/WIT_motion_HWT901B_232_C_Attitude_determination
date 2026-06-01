@@ -34,8 +34,12 @@ Z轴 → 上
 旋转顺序：ZYX（先绕Z轴转偏航角ψ，再绕新Y轴转俯仰角θ，最后绕新X轴转横滚角φ）
 
 Rbn=Rz(ψ)Ry(θ)Rx(ϕ)
-
-#MATLAB推导
+roll=atan2(ay,az);
+pitch=atan2(-ax,sqrt(ay^2+az^2))
+hx=mbx*cos(pitch) + mbz*cos(roll)*sin(pitch) + mby*sin(pitch)*sin(roll)
+hy=mby*cos(roll) - mbz*sin(roll)
+yaw=atan2(-hy,hx)
+# MATLAB推导
 syms pitch roll yaw H V real
 % 定义基本旋转矩阵（坐标变换形式）
 Rx = @(a) [1 0 0; 0 cos(a) sin(a); 0 -sin(a) cos(a)];
