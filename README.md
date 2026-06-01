@@ -31,7 +31,7 @@ X轴 → 右
 Y轴 → 前
 Z轴 → 上
 
-旋转顺序：ZYX（先绕Z轴转偏航角yaw ψ，再绕新Y轴转俯仰角pitch θ，最后绕新X轴转横滚角roll φ）
+旋转顺序：ZYX内旋（先绕Z轴转偏航角yaw ψ，再绕新Y轴转俯仰角pitch θ，最后绕新X轴转横滚角roll φ）
 
 Rbn=Rz(ψ)Ry(θ)Rx(ϕ)
 
