@@ -1005,7 +1005,9 @@ static void QuaternionToEuler(float q_0, float q_1, float q_2, float q_3, float*
 /*======================================================================*/
 
 void main(void)
-{
+{   
+    //算法选择
+    int filter_type = 0;
     /*---------- Mahony 可调参数 ----------*/
     float Kp = 2.0f;
     float Ki = 0.002f;
@@ -1153,35 +1155,44 @@ void main(void)
             printf("\r\n!!! Serial data timeout (>%d ms), stopping...\r\n", DATA_TIMEOUT_MS);
             break;
         }
-
-        ///*--- Mahony 9轴更新 ---*/比Madgwick强一些
-        MahonyAHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
+        if (filter_type == 0) {
+            ///*--- Mahony 9轴更新 ---*/比Madgwick强一些
+            MahonyAHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
+                accel[0], accel[1], accel[2],
+                mag[0], mag[1], mag[2], dt,
+                Kp, Ki, KpMag,       
+                &ix, &iy, &iz,      
+                &q_0, &q_1, &q_2, &q_3);
+        }
+        else if (filter_type == 1) {
+            /*--- Madgwick 9轴更新 ---不太行，静态时也抖的厉害，还没有Mahony稳*/ 
+            MadgwickAHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
             accel[0], accel[1], accel[2],
-            mag[0], mag[1], mag[2], dt,
-            Kp, Ki, KpMag,       
-            &ix, &iy, &iz,      
+            mag[0], mag[1], mag[2],
+            dt, beta,
             &q_0, &q_1, &q_2, &q_3);
 
-        ///*--- Madgwick 9轴更新 ---*/ 不太行，静态时也抖的厉害，还没有Mahony稳
-        //MadgwickAHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
-        //    accel[0], accel[1], accel[2],
-        //    mag[0], mag[1], mag[2],
-        //    dt, beta,
-        //    &q_0, &q_1, &q_2, &q_3);
+        }
+        else if (filter_type == 2) {
+            /*--- EKF 9轴更新 ---*/ //还需要调参试试看
+            AEKF_AHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
+                accel[0], accel[1], accel[2],
+                mag[0], mag[1], mag[2],
+                dt,
+                &q_0, &q_1, &q_2, &q_3);
+        }
 
-        /*--- EKF 9轴更新 ---*/ //还需要调参试试看
-        //AEKF_AHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
-        //    accel[0], accel[1], accel[2],
-        //    mag[0], mag[1], mag[2],
-        //    dt,
-        //    &q_0, &q_1, &q_2, &q_3);
+        else if (filter_type == 3) {
+            /*--- AEKF 9轴更新 ---*/
+            EKF_AHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
+                accel[0], accel[1], accel[2],
+                mag[0], mag[1], mag[2],
+                dt,
+                &q_0, &q_1, &q_2, &q_3);
+        }
+     
         
-        /*--- AEKF 9轴更新 ---*/
-        //EKF_AHRSupdate9DOF(gyro[0], gyro[1], gyro[2],
-        //    accel[0], accel[1], accel[2],
-        //    mag[0], mag[1], mag[2],
-        //    dt,
-        //    &q_0, &q_1, &q_2, &q_3);
+      
 
         /*--- 四元数 → 欧拉角 ---*/
         QuaternionToEuler(q_0, q_1, q_2, q_3, &roll, &pitch, &yaw);
