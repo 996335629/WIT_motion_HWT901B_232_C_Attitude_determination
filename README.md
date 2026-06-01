@@ -20,7 +20,9 @@ https://wit-motion.yuque.com/wumwnr/ltst03/gnh640?singleDoc# 《C++_SDK快速上
 3.在主程序里选择filetr_type 变更滤波器算法。
 
 # 相关原理
+
 1. 坐标系定义
+   
 导航坐标系 (n系)：东北天 (ENU)
 X轴 → 东 (E)
 Y轴 → 北 (N)
@@ -32,6 +34,8 @@ Y轴 → 前
 Z轴 → 上
 
 旋转顺序：ZYX内旋（先绕Z轴转偏航角yaw ψ，再绕新Y轴转俯仰角pitch θ，最后绕新X轴转横滚角roll φ）
+
+四元数: q_0=w, q_1=x, q_2=y, q_3=z (Hamilton)
 
 Rbn=Rz(ψ)Ry(θ)Rx(ϕ)
 
