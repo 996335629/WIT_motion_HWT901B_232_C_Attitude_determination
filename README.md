@@ -42,6 +42,7 @@ yaw=atan2(-hy,hx)
 # MATLAB推导
 syms pitch roll yaw H V real
 % 定义基本旋转矩阵（坐标变换形式）
+
 Rx = @(a) [1 0 0; 0 cos(a) sin(a); 0 -sin(a) cos(a)];
 
 Ry = @(a) [cos(a) 0 -sin(a); 0 1 0; sin(a) 0 cos(a)];
@@ -50,14 +51,21 @@ Rz = @(a) [cos(a) sin(a) 0; -sin(a) cos(a) 0; 0 0 1];
 
 % 从导航系到机体系
 C_n2B = Rx(roll) * Ry(pitch) * Rz(yaw);
+
 syms mx my mz g H V
+
 g_n =[0 0 g].';
+
 g_b=C_n2B*g_n;
+
 g_b=simplify(g_b)%这个是对的
 
 R_horiz = Ry(-1*pitch) * Rx(-1*roll);
+
 syms mbx mby mbz
+
 m_b=[mbx mby mbz].'
+
 m_h = simplify(R_horiz * m_b)
  
  
